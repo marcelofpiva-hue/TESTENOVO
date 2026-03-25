@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rivulis Nacional FUP</title>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-block">
+      <div class="logo-text">Rivulis Nacional FUP</div>
+      <span class="logo-sub">Gestão de Compras</span>
+    </div>
+    <button class="sidebar-toggle" onclick="toggleSidebar()" id="sidebar-btn" title="Minimizar menu">◀</button>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="setNav(this,'pedidos')">
+      <span class="nav-icon">📋</span><span class="nav-label">Follow-Up</span>
+      <span class="badge" id="badge-atrasados">0</span>
+    </div>
+
+    <div class="nav-section">Cadastros</div>
+    <div class="nav-item" onclick="setNav(this,'projetos')">
+      <span class="nav-icon">🏗️</span><span class="nav-label">Projetos</span>
+    </div>
+    <div class="nav-item" onclick="setNav(this,'fornecedores')">
+      <span class="nav-icon">🏢</span><span class="nav-label">Fornecedores</span>
+    </div>
+
+    <div class="nav-section">Análise</div>
+    <div class="nav-item" onclick="setNav(this,'calendario')">
+      <span class="nav-icon">🗓️</span><span class="nav-label">Calendário</span>
+    </div>
+    <div class="nav-item" onclick="setNav(this,'alertas')">
+      <span class="nav-icon">🔔</span><span class="nav-label">Alertas</span>
+      <span class="badge" id="badge-alertas" style="display:none">0</span>
+    </div>
+
+    <div class="nav-section">Gerencial</div>
+    <div class="nav-item" onclick="setNav(this,'relatorio')">
+      <span class="nav-icon">📊</span><span class="nav-label">Relatório</span>
+    </div>
+  </nav>
+</aside>
+
+<!-- ══ MAIN ════════════════════════════════════════════════ -->
+<main class="main" id="main-area">
+  <header class="topbar">
+    <div class="page-title" id="page-title">Follow-Up de Pedidos</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:11px;color:var(--text3);font-family:'Courier New',monospace;" id="topbar-date"></span>
+      <button class="btn btn-primary" id="btn-add" onclick="openModal()">+ Novo Pedido</button>
+      <div class="avatar">RN</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ── FOLLOW-UP ── -->
+    <div id="view-pedidos">
+      <div class="kpi-row" style="grid-template-columns:repeat(6,1fr)">
+        <div class="kpi-card blue"><div class="kpi-label">Total POs</div><div class="kpi-value" id="kpi-total">0</div><div class="kpi-sub" id="kpi-total-val" style="font-size:10px;font-family:'Courier New',monospace;font-weight:700;">R$ 0,00</div></div>
+        <div class="kpi-card orange"><div class="kpi-label">Dentro do Prazo</div><div class="kpi-value" id="kpi-prazo">0</div><div class="kpi-sub" id="kpi-prazo-val" style="font-size:10px;font-family:'Courier New',monospace;font-weight:700;">R$ 0,00</div></div>
+        <div class="kpi-card" style="border-top:3px solid #ca8a04"><div class="kpi-label">Faturado Parcial</div><div class="kpi-value" id="kpi-fatparcial" style="color:#ca8a04">0</div><div class="kpi-sub" id="kpi-fatparcial-val" style="font-size:10px;font-family:'Courier New',monospace;font-weight:700;color:#ca8a04">R$ 0,00</div></div>
+        <div class="kpi-card purple"><div class="kpi-label">Entregue Parcial</div><div class="kpi-value" id="kpi-parcial">0</div><div class="kpi-sub" id="kpi-parcial-val" style="font-size:10px;font-family:'Courier New',monospace;font-weight:700;">R$ 0,00</div></div>
+        <div class="kpi-card red"><div class="kpi-label">Atrasados</div><div class="kpi-value" id="kpi-atrasados">0</div><div class="kpi-sub" id="kpi-atrasados-val" style="font-size:10px;font-family:'Courier New',monospace;font-weight:700;">R$ 0,00</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Entregue Total</div><div class="kpi-value" id="kpi-entregue">0</div><div class="kpi-sub" id="kpi-entregue-val" style="font-size:10px;font-family:'Courier New',monospace;font-weight:700;">R$ 0,00</div></div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="filterStatus('todos',this)">Todos</div>
+        <div class="tab" onclick="filterStatus('prazo',this)">Dentro do Prazo</div>
+        <div class="tab" onclick="filterStatus('faturado',this)">Faturado</div>
+        <div class="tab" onclick="filterStatus('fatparcial',this)">Faturado Parcial</div>
+        <div class="tab" onclick="filterStatus('parcial',this)">Entregue Parcial</div>
+        <div class="tab" onclick="filterStatus('atrasado',this)">Atrasados</div>
+        <div class="tab" onclick="filterStatus('entregue',this)">Entregue Total</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Ordens de Compra</div>
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" placeholder="Buscar PO, fornecedor, projeto, planta..." id="search-input" oninput="renderTable()">
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="renderTable()">↺</button>
+        </div>
+        <div class="filter-bar">
+          <label>Fornecedor</label>
+          <select id="fil-forn" onchange="renderTable()" style="min-width:160px">
+            <option value="">Todos</option>
+          </select>
+          <label>Projeto</label>
+          <select id="fil-proj" onchange="renderTable()" style="min-width:160px">
+            <option value="">Todos</option>
+          </select>
+          <label>Planta</label>
+          <select id="fil-planta" onchange="renderTable()">
+            <option value="">Todas</option>
+            <option>QP01</option><option>QP02</option><option>QP04</option>
+          </select>
+          <label>De</label>
+          <input type="date" id="fil-de" onchange="renderTable()">
+          <label>Até</label>
+          <input type="date" id="fil-ate" onchange="renderTable()">
+          <span class="filter-clear" onclick="clearFilters()">✕ Limpar</span>
+        </div>
+        <div class="table-wrap">
+          <table style="table-layout:fixed;width:100%">
+            <colgroup>
+              <col style="width:90px"><col style="width:52px"><col style="width:155px">
+              <col style="width:180px"><col style="width:92px"><col style="width:75px">
+              <col style="width:75px"><col style="width:65px"><col style="width:115px">
+              <col style="width:72px"><col style="width:38px"><col style="width:76px">
+              <col style="width:85px">
+            </colgroup>
+            <thead><tr>
+              <th>Nº PO</th><th>Planta</th><th>Projetos</th><th>Fornecedor</th>
+              <th>Valor</th><th>Pedido</th><th>Entrega</th>
+              <th>Dias</th><th>Status</th>
+              <th>Últ. FU</th><th>FU</th><th>Ações</th>
+            </tr></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROJETOS ── -->
+    <div id="view-projetos" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Projetos</div>
+          <div class="search-box"><span>🔍</span><input type="text" placeholder="Buscar..." id="search-proj" oninput="renderProjetos()"></div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('projeto')">+ Novo Projeto</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nome do Projeto</th><th>POs Vinculadas</th><th>Ações</th></tr></thead>
+            <tbody id="table-projetos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FORNECEDORES ── -->
+    <div id="view-fornecedores" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Fornecedores</div>
+          <div class="search-box"><span>🔍</span><input type="text" placeholder="Buscar..." id="search-forn" oninput="renderFornecedores()"></div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('fornecedor')">+ Novo Fornecedor</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Razão Social</th><th>CNPJ</th><th>Contato</th><th>E-mail</th><th>Categoria</th><th>POs</th><th>Ações</th></tr></thead>
+            <tbody id="table-fornecedores"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CALENDÁRIO ── -->
+    <div id="view-calendario" class="hidden">
+      <div class="cal-nav">
+        <button class="btn btn-ghost btn-sm" onclick="calPrev()">‹ Anterior</button>
+        <div class="cal-nav-title" id="cal-month-title"></div>
+        <button class="btn btn-ghost btn-sm" onclick="calNext()">Próximo ›</button>
+        <div class="cal-legend">
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:#ea580c"></div>Dentro do Prazo</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:#2563eb"></div>Faturado</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:#7c3aed"></div>Entregue Parcial</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:#dc2626"></div>Atrasado</div>
+          <div class="cal-legend-item"><div class="cal-legend-dot" style="background:#16a34a"></div>Entregue Total</div>
+        </div>
+      </div>
+      <div class="panel"><div id="cal-grid-wrap"></div></div>
+    </div>
+
+    <!-- ── ALERTAS ── -->
+    <div id="view-alertas" class="hidden">
+      <div class="panel-header" style="background:var(--surface);border-radius:var(--rl);border:1px solid var(--border);margin-bottom:16px;box-shadow:var(--shadow);">
+        <div class="panel-title">🔔 Alertas de Follow-Up</div>
+        <span style="font-size:11.5px;color:var(--text3);">Clique em qualquer linha para registrar follow-up</span>
+      </div>
+      <div id="alertas-body"></div>
+    </div>
+
+    <!-- ── RELATÓRIO ── -->
+    <div id="view-relatorio" class="hidden">
+      <div class="rel-header">
+        <div>
+          <div style="font-size:16px;font-weight:800;color:var(--text);">Relatórios</div>
+          <div style="font-size:11.5px;color:var(--text3);font-family:'Courier New',monospace;margin-top:2px;" id="rel-subtitle"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="renderRelatorio(currentRelTab)">↺ Atualizar</button>
+          <button class="btn btn-primary btn-sm" onclick="printRelatorio()">🖨 Imprimir / PDF</button>
+        </div>
+      </div>
+
+      <!-- Report type tabs -->
+      <div class="tabs" style="margin-bottom:20px;">
+        <div class="tab active" id="rel-tab-sintetico"   onclick="renderRelatorio('sintetico',this)">📋 Sintético</div>
+        <div class="tab"        id="rel-tab-status"      onclick="renderRelatorio('status',this)">📊 Status das Ordens</div>
+        <div class="tab"        id="rel-tab-analitico"   onclick="renderRelatorio('analitico',this)">🔍 Analítico</div>
+        <div class="tab"        id="rel-tab-followups"   onclick="renderRelatorio('followups',this)">💬 Follow-Ups Realizados</div>
+        <div class="tab"        id="rel-tab-calendario"  onclick="renderRelatorio('calendario',this)">🗓 Calendário</div>
+      </div>
+
+      <div id="relatorio-body"></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ══ PO DETAIL POPUP ═══════════════════════════════════════ -->
+<div class="po-popup-overlay" id="po-popup-overlay" onclick="closePOPopup(event)">
+  <div class="po-popup">
+    <div class="po-popup-header">
+      <div>
+        <div class="po-popup-po" id="pop-po">—</div>
+        <div style="font-size:11px;color:var(--text3);font-family:'Courier New',monospace;margin-top:2px;" id="pop-dtped">—</div>
+      </div>
+      <span id="pop-planta-badge" style="margin-left:8px;"></span>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+        <div id="pop-status-badge"></div>
+        <button class="btn btn-teal btn-sm" id="pop-fu-btn">💬 Follow-Up</button>
+      </div>
+      <button class="po-popup-close" onclick="document.getElementById('po-popup-overlay').classList.remove('open')">×</button>
+    </div>
+    <div class="po-popup-body">
+      <div class="po-detail-grid">
+        <div class="po-detail-item"><div class="po-detail-label">Fornecedor</div><div class="po-detail-value" id="pop-forn">—</div></div>
+        <div class="po-detail-item"><div class="po-detail-label">Prev. Entrega</div><div class="po-detail-value" id="pop-dtent">—</div></div>
+        <div class="po-detail-item"><div class="po-detail-label">Valor Total</div><div class="po-detail-value" id="pop-valor">—</div></div>
+        <div class="po-detail-item"><div class="po-detail-label">Projetos</div><div class="po-detail-value" id="pop-projs">—</div></div>
+      </div>
+      <div id="pop-fu-info" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--r);padding:12px 14px;margin-bottom:12px;display:none;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div id="pop-fu-ult-wrap"></div>
+          <div id="pop-fu-prox-wrap"></div>
+        </div>
+        <div id="pop-fu-last-wrap"></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div style="font-size:10px;font-family:'Courier New',monospace;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-weight:700;">Itens do Pedido</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:10.5px;color:var(--text3);">Alterar todos:</span>
+          <select id="pop-bulk-st" style="font-size:10.5px;padding:2px 6px;border:1px solid var(--border);border-radius:5px;background:var(--surface2);color:var(--text);cursor:pointer;outline:none;">
+            <option value="">— status —</option>
+            <option value="prazo">Dentro do Prazo</option>
+            <option value="faturado">Faturado</option>
+            <option value="parcial">Parcial</option>
+            <option value="atrasado">Atrasado</option>
+            <option value="entregue">Entregue</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+          <button class="btn btn-ghost btn-xs" onclick="popupBulkStatus()" style="font-size:10.5px;">✓ Aplicar</button>
+        </div>
+      </div>
+      <table class="po-items-tbl">
+        <thead><tr>
+          <th>ID</th><th>Código</th><th>Descrição</th><th>Qtd</th><th>Status</th>
+        </tr></thead>
+        <tbody id="pop-items-tbody"></tbody>
+      </table>
+      <div class="po-footer-total" style="margin-top:8px;">
+        <span style="color:var(--text3);font-size:12px;">Valor Total</span>
+        <strong id="pop-total">R$ 0,00</strong>
+      </div>
+      <div id="pop-obs-box" style="display:none;background:var(--surface2);border-radius:var(--r);padding:9px 12px;margin-top:10px;font-size:12.5px;color:var(--text2);border-left:3px solid var(--accent);"></div>
+      <div id="pop-attach-box" style="display:none;margin-top:10px;"></div>
+    </div>
+    <div class="po-popup-actions">
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('po-popup-overlay').classList.remove('open')">Fechar</button>
+      <button class="btn btn-primary btn-sm" id="pop-edit-btn">✏️ Editar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL PEDIDO ══════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-pedido">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-pedido-title">Nova Ordem de Compra</div>
+      <button class="modal-close" onclick="closeModal('modal-pedido')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Nº Requisição</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input class="form-input" id="f-req" placeholder="REQ-2025-001" style="flex:1;min-width:100px;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--text2);cursor:pointer;white-space:nowrap;">
+              <input type="checkbox" id="f-sem-req" onchange="toggleReqField()" style="cursor:pointer;width:14px;height:14px;"> Sem Requisição
+            </label>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Nº PO *</label><input class="form-input" id="f-po" placeholder="PO-2025-001"></div>
+        <div class="form-group"><label class="form-label">Planta *</label>
+          <select class="form-input" id="f-planta">
+            <option value="">— selecione —</option>
+            <option>QP01</option><option>QP02</option><option>QP04</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Tipo de Ordem *</label>
+          <select class="form-input" id="f-tipo" onchange="toggleReclamacao()">
+            <option value="venda">Venda Ordem</option>
+            <option value="estoque">Abastece Estoque</option>
+            <option value="reclamacao">Reclamação Qualidade</option>
+          </select>
+        </div>
+        <div class="form-group" id="f-rec-group" style="display:none;">
+          <label class="form-label">Nº Reclamação *</label>
+          <input class="form-input" id="f-reclamacao" placeholder="REC-2025-001">
+        </div>
+        <div class="form-group"><label class="form-label">Status</label>
+          <select class="form-input" id="f-status">
+            <option value="prazo">Dentro do Prazo</option>
+            <option value="faturado">Faturado</option>
+            <option value="fatparcial">Faturado Parcial</option>
+            <option value="parcial">Entregue Parcial</option>
+            <option value="atrasado">Atrasado</option>
+            <option value="entregue">Entregue Total</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Data do Pedido</label><input class="form-input" id="f-dtped" type="date"></div>
+        <div class="form-group"><label class="form-label">Previsão de Entrega</label><input class="form-input" id="f-dtent" type="date"></div>
+        <div class="form-group"><label class="form-label">Valor Total (R$) *</label><input class="form-input" id="f-valor" type="number" min="0" step="0.01" placeholder="0,00"></div>
+      </div>
+
+      <div class="section-div"><div class="section-div-label">Projetos Vinculados</div><div class="section-div-line"></div></div>
+      <div id="proj-rows" class="proj-rows"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="addProjRow()">+ Adicionar Projeto</button>
+        <button class="btn btn-purple btn-sm" onclick="toggleInlineProj()"><span id="inline-proj-btn-label">+ Novo Projeto</span></button>
+      </div>
+
+      <!-- Inline: cadastro rápido de projeto -->
+      <div class="inline-proj" id="inline-proj">
+        <div class="inline-proj-title">✦ Cadastrar Novo Projeto</div>
+        <div style="display:flex;gap:10px;align-items:flex-end;">
+          <div class="form-group" style="flex:1;">
+            <label class="form-label">Nome do Projeto *</label>
+            <input class="form-input" id="ip-nome" placeholder="Ex: Expansão Linha 4">
+          </div>
+          <button class="btn btn-primary btn-sm" style="flex-shrink:0" onclick="saveInlineProj()">✓ Salvar e Adicionar</button>
+        </div>
+      </div>
+
+      <div class="section-div"><div class="section-div-label">Fornecedor</div><div class="section-div-line"></div></div>
+      <div style="display:flex;gap:10px;align-items:flex-end;">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Fornecedor (digite para buscar) *</label>
+          <input class="form-input" id="f-forn-input" list="forn-datalist" placeholder="Digite o nome do fornecedor..." autocomplete="off" oninput="syncFornInput()">
+          <datalist id="forn-datalist"></datalist>
+          <input type="hidden" id="f-forn">
+        </div>
+        <button class="btn btn-teal btn-sm" onclick="toggleInlineForn()"><span id="inline-forn-btn-label">+ Novo Fornecedor</span></button>
+      </div>
+      <div class="inline-forn" id="inline-forn">
+        <div class="inline-forn-title">✦ Cadastrar Novo Fornecedor</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">CNPJ</label><input class="form-input" id="if-cnpj" placeholder="00.000.000/0001-00"></div>
+          <div class="form-group"><label class="form-label">Categoria</label>
+            <select class="form-input" id="if-cat"><option>Materiais</option><option>Equipamentos</option><option>Serviços</option><option>Logística</option><option>TI</option></select>
+          </div>
+          <div class="form-group form-full"><label class="form-label">Razão Social *</label><input class="form-input" id="if-nome" placeholder="Nome da empresa"></div>
+          <div class="form-group"><label class="form-label">Contato</label><input class="form-input" id="if-cont" placeholder="Responsável"></div>
+          <div class="form-group"><label class="form-label">E-mail</label><input class="form-input" id="if-email" placeholder="email@empresa.com"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+          <button class="btn btn-teal btn-sm" onclick="saveInlineForn()">✓ Salvar e Selecionar</button>
+        </div>
+      </div>
+
+      <div class="section-div"><div class="section-div-label">Itens do Pedido</div><div class="section-div-line"></div></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+        <span style="font-size:11px;color:var(--text3);">Adicione os itens manualmente ou</span>
+        <button class="btn btn-ghost btn-sm" onclick="toggleCsvPanel()" id="csv-toggle-btn">📂 Importar CSV</button>
+        <span style="font-size:11px;color:var(--accent);cursor:pointer;text-decoration:underline;font-family:'Courier New',monospace;" onclick="downloadTemplate()">⬇ modelo</span>
+      </div>
+      <div class="csv-import-panel" id="csv-import-panel">
+        <div class="csv-tabs">
+          <div class="csv-tab active" onclick="setCsvTab('upload',this)">📁 Arquivo CSV</div>
+          <div class="csv-tab" onclick="setCsvTab('paste',this)">📋 Colar dados</div>
+        </div>
+        <div class="csv-panel-body" id="csv-body-upload">
+          <div class="csv-drop-zone" id="csv-drop-zone" ondragover="csvDragOver(event)" ondragleave="csvDragLeave(event)" ondrop="csvDrop(event)">
+            <input type="file" accept=".csv,.txt" onchange="csvFileSelected(event)">
+            <div style="font-size:24px;margin-bottom:5px">📄</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--text2)">Arraste o arquivo CSV aqui</div>
+            <div style="font-size:11px;color:var(--text3);font-family:'Courier New',monospace;">Separador: ; ou ,</div>
+          </div>
+        </div>
+        <div class="csv-panel-body hidden" id="csv-body-paste">
+          <textarea class="csv-paste-area" id="csv-paste-area" placeholder="ID;CÓDIGO;DESCRIÇÃO;QUANTIDADE;STATUS" oninput="csvParsePaste()"></textarea>
+        </div>
+        <div class="csv-panel-body" style="padding-top:0">
+          <div class="csv-err" id="csv-err"></div>
+          <div class="csv-preview" id="csv-preview">
+            <div class="csv-preview-header">Pré-visualização <span class="csv-count" id="csv-count">0</span> linhas</div>
+            <div style="overflow-x:auto;max-height:160px;overflow-y:auto;">
+              <table><thead><tr><th>ID</th><th>CÓDIGO</th><th>DESCRIÇÃO</th><th>QUANTIDADE</th><th>STATUS</th></tr></thead><tbody id="csv-preview-body"></tbody></table>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span style="font-size:11px;color:var(--text3);font-family:'Courier New',monospace;">Obrigatório: DESCRIÇÃO e QUANTIDADE</span>
+            <button class="btn btn-primary btn-sm" id="csv-import-btn" onclick="applyCSVImport()" style="display:none">✓ Importar <span id="csv-import-count">0</span> itens</button>
+          </div>
+        </div>
+      </div>
+      <table class="items-tbl">
+        <thead><tr>
+          <th style="width:5%">ID</th><th style="width:14%">CÓDIGO</th>
+          <th style="width:45%">DESCRIÇÃO</th><th style="width:10%">QTDE</th>
+          <th style="width:13%">STATUS</th><th style="width:6%"></th>
+        </tr></thead>
+        <tbody id="items-tbody"></tbody>
+      </table>
+      <div style="margin-top:7px;"><button class="btn btn-ghost btn-sm" onclick="addItemRow()">+ Adicionar Item</button></div>
+
+      <div class="section-div"><div class="section-div-label">Follow-Up</div><div class="section-div-line"></div></div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Data do Último Follow-Up</label><input class="form-input" id="f-fu-ult" type="date"></div>
+        <div class="form-group"><label class="form-label">Data do Próximo Follow-Up</label><input class="form-input" id="f-fu-prox" type="date"></div>
+      </div>
+
+      <div class="section-div"><div class="section-div-label">Anexos</div><div class="section-div-line"></div></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Ordem de Compra (PDF/imagem)</label>
+          <div class="attach-zone" id="attach-oc-zone" ondragover="attachDrag(event,'oc')" ondrop="attachDrop(event,'oc')">
+            <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="attachFile(event,'oc')">
+            <div style="font-size:13px">📎 Clique ou arraste aqui</div>
+            <div style="font-size:11px;color:var(--text3);">PDF, JPG, PNG</div>
+          </div>
+          <div class="attach-list" id="attach-oc-list"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nota Fiscal (PDF/imagem)</label>
+          <div class="attach-zone" id="attach-nf-zone" ondragover="attachDrag(event,'nf')" ondrop="attachDrop(event,'nf')">
+            <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="attachFile(event,'nf')">
+            <div style="font-size:13px">📎 Clique ou arraste aqui</div>
+            <div style="font-size:11px;color:var(--text3);">PDF, JPG, PNG</div>
+          </div>
+          <div class="attach-list" id="attach-nf-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-pedido')">Cancelar</button>
+      <button class="btn btn-primary" onclick="savePedido()">💾 Salvar Ordem</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL PROJETO ════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-projeto">
+  <div class="modal sm">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-proj-title">Novo Projeto</div>
+      <button class="modal-close" onclick="closeModal('modal-projeto')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Nome do Projeto *</label><input class="form-input" id="p-nome" placeholder="Ex: Expansão Linha 3"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-projeto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProjeto()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL FORNECEDOR ═════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-fornecedor">
+  <div class="modal md">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-forn-title">Novo Fornecedor</div>
+      <button class="modal-close" onclick="closeModal('modal-fornecedor')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">CNPJ</label><input class="form-input" id="fn-cnpj" placeholder="00.000.000/0001-00"></div>
+        <div class="form-group"><label class="form-label">Categoria</label>
+          <select class="form-input" id="fn-cat"><option>Materiais</option><option>Equipamentos</option><option>Serviços</option><option>Logística</option><option>TI</option></select>
+        </div>
+        <div class="form-group form-full"><label class="form-label">Razão Social *</label><input class="form-input" id="fn-nome" placeholder="Nome..."></div>
+        <div class="form-group"><label class="form-label">Contato</label><input class="form-input" id="fn-cont" placeholder="Nome"></div>
+        <div class="form-group"><label class="form-label">E-mail</label><input class="form-input" id="fn-email" placeholder="email@empresa.com"></div>
+        <div class="form-group"><label class="form-label">Telefone</label><input class="form-input" id="fn-tel" placeholder="(00) 9 0000-0000"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-fornecedor')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveFornecedor()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL FOLLOW-UP LOG ══════════════════════════════════ -->
+<div class="modal-overlay" id="modal-fu">
+  <div class="fu-modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="fu-modal-title">Follow-Up</div>
+        <div style="font-size:11px;color:var(--text3);font-family:'Courier New',monospace;margin-top:1px;" id="fu-modal-sub"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-fu')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="fu-add-form">
+        <div style="font-size:10px;font-family:'Courier New',monospace;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:10px;">+ Novo Registro</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Tipo</label>
+            <select class="form-input" id="fu-tipo">
+              <option value="ligacao">📞 Ligação</option>
+              <option value="email">📧 E-mail</option>
+              <option value="whatsapp">💬 WhatsApp</option>
+              <option value="reuniao">🤝 Reunião</option>
+              <option value="visita">🏭 Visita</option>
+              <option value="nota">📝 Nota Interna</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Data do Contato</label><input class="form-input" id="fu-data" type="date"></div>
+          <div class="form-group"><label class="form-label">Próximo Follow-Up</label><input class="form-input" id="fu-prox" type="date"></div>
+          <div class="form-group"><label class="form-label">Responsável</label><input class="form-input" id="fu-resp" placeholder="Seu nome"></div>
+          <div class="form-group form-full"><label class="form-label">Descrição / Resultado *</label>
+            <textarea class="form-input" id="fu-desc" rows="2" placeholder="O que foi tratado, acordado ou pendente..."></textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button class="btn btn-primary btn-sm" onclick="saveFUEntry()">💾 Salvar Registro</button>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <div style="font-size:10px;font-family:'Courier New',monospace;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;">
+          <span>Histórico</span><span id="fu-log-count"></span>
+        </div>
+        <div id="fu-log-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DADOS ══════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-dados">
+  <div class="data-modal">
+    <div class="modal-header">
+      <div class="modal-title">💾 Gerenciar Dados</div>
+      <button class="modal-close" onclick="closeModal('modal-dados')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="notice-box" style="margin-bottom:14px;">
+        <strong>ℹ️ SharePoint / OneDrive:</strong> Dados salvos no <strong>localStorage</strong> deste navegador.
+        Para compartilhar entre dispositivos: <strong>Exportar JSON</strong> → enviar pelo Teams/OneDrive → Importar no outro dispositivo.
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="font-weight:700;">Armazenamento</span><span class="mono" id="storage-size-label">—</span></div>
+        <div class="storage-bar-wrap"><div class="storage-fill" id="storage-fill" style="width:0%"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;" id="data-summary"></div>
+      <div class="divider-label"><span>Importar backup JSON</span></div>
+      <div class="import-zone" id="import-zone" ondragover="izDragOver(event)" ondragleave="izDragLeave(event)" ondrop="izDrop(event)">
+        <input type="file" accept=".json" onchange="izFileSelected(event)">
+        <div style="font-size:22px;margin-bottom:5px">📂</div>
+        <div style="font-size:12.5px;font-weight:600;color:var(--text2)">Arraste o .json ou clique para selecionar</div>
+      </div>
+      <div id="import-preview-wrap" style="display:none;margin-top:8px;">
+        <div style="font-size:10.5px;font-weight:700;color:var(--accent3);margin-bottom:5px;font-family:'Courier New',monospace;">✓ ARQUIVO VÁLIDO</div>
+        <div class="json-preview" id="import-preview"></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="clearImportPreview()">Cancelar</button>
+          <button class="btn btn-primary btn-sm" onclick="confirmImport()">✓ Importar e substituir</button>
+        </div>
+      </div>
+      <div id="import-err" style="display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--r);padding:8px 12px;margin-top:8px;font-size:12px;color:var(--danger);font-family:'Courier New',monospace;"></div>
+      <div class="divider-label" style="margin-top:16px;"><span>Colar JSON</span></div>
+      <textarea id="paste-json-area" class="form-input" style="min-height:60px;font-family:'Courier New',monospace;font-size:11px;resize:vertical;" placeholder='{"pedidos":[...]}'></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px;"><button class="btn btn-primary btn-sm" onclick="importFromPaste()">✓ Aplicar</button></div>
+      <div class="divider-label" style="margin-top:16px;"><span>Limpar</span></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑 Apagar tudo</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadSampleData()">⟳ Dados de exemplo</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-dados')">Fechar</button>
+      <button class="btn btn-primary" onclick="exportJSON()">⬇ Exportar JSON</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DOCUMENT VIEWER ═══════════════════════════════════════ -->
+<div class="doc-viewer-overlay" id="doc-viewer-overlay" onclick="closeDocViewer(event)">
+  <div class="doc-viewer">
+    <div class="doc-viewer-header">
+      <div>
+        <div class="doc-viewer-title" id="doc-viewer-title">Documento</div>
+        <div style="font-size:11px;color:var(--text3);font-family:'Courier New',monospace;margin-top:1px;" id="doc-viewer-subtitle"></div>
+      </div>
+      <a id="doc-viewer-download" download style="text-decoration:none;">
+        <button class="btn btn-ghost btn-sm">⬇ Baixar</button>
+      </a>
+      <button class="doc-viewer-close" onclick="document.getElementById('doc-viewer-overlay').classList.remove('open')">×</button>
+    </div>
+    <div class="doc-viewer-body" id="doc-viewer-body">
+      <div style="color:#9ca3af;font-size:13px;">Carregando...</div>
+    </div>
+    <div class="doc-viewer-actions">
+      <span class="doc-viewer-meta" id="doc-viewer-meta"></span>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('doc-viewer-overlay').classList.remove('open')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SYNC BAR ═════════════════════════════════════════════ -->
+<div class="sync-bar" id="sync-bar">
+  <div class="sync-status">
+    <div class="sync-dot" id="sync-dot"></div>
+    <span id="sync-label">Carregando...</span>
+  </div>
+  <div style="flex:1"></div>
+  <span style="font-size:11px;color:var(--text3);font-family:'Courier New',monospace;" id="rec-count"></span>
+  <button class="btn btn-ghost btn-sm" onclick="openDataModal()">💾 Dados</button>
+  <button class="btn btn-ghost btn-sm" onclick="exportJSON()">⬇ Exportar</button>
+  <button class="btn btn-primary btn-sm" onclick="forceSave()">↑ Salvar</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
